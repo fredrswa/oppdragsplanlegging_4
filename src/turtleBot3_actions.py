@@ -86,19 +86,11 @@ def taking_photo_exe():
     rospy.sleep(1)
 
 def move_robot_waypoint0_waypoint1(wp1, wp2):
-    # This function executes Move Robot from 1 to 2
-    # This function uses hybrid A-star
     print("Computing hybrid A* path")
 	
-    p = argparse.ArgumentParser()
-    p.add_argument('-heu', type=int, default=1, help='heuristic type')
-    p.add_argument('-r', action='store_true', help='allow reverse or not')
-    p.add_argument('-e', action='store_true', help='add extra cost or not')
-    p.add_argument('-g', action='store_true', help='show grid or not')
-    args = p.parse_args()
     start_pos   = wp1
     end_pos     = wp2
-    WAYPOINTS = hastar.main_hybrid_a(args.heu,start_pos,end_pos,args.r,args.e,args.g)
+    WAYPOINTS = hastar.main_hybrid_a(1,start_pos,end_pos,True,True,True)
     print("Executing path following")
     turtlebot_move(WAYPOINTS)
 

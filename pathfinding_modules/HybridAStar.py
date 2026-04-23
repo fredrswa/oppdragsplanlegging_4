@@ -51,7 +51,7 @@ import src.config as con
 
 class HybridAstar:
     """ Hybrid A* search procedure. """
-    def __init__(self, car, grid, reverse, unit_theta=pi/12, dt=1e-2, check_dubins=1):
+    def __init__(self, car, grid, reverse, unit_theta=pi/120, dt=1e-2, check_dubins=1):
         self.car = car
         self.grid = grid
         self.reverse = reverse
@@ -278,7 +278,7 @@ class HybridAstar:
 def main_hybrid_a(heu,start_pos, end_pos,reverse, extra, grid_on):
 
     tc = map_grid()
-    env = Environment(tc.obs)
+    env = Environment(tc.obs, lx = 5.21, ly = 2.55)
     car = SimpleCar(env, start_pos, end_pos, l = con.car_l)
     grid = Grid(env)
 
@@ -439,29 +439,13 @@ class Node:
 # Create a map grid here for Hybrid A* 
 class map_grid:
     def __init__(self):
-        # World size should match the Gazebo world
         self.lx = 5.0
         self.ly = 2.0
 
-        # Default test poses
         self.start_pos2 = [0.2, 0.2, 0.0]
         self.end_pos2   = [4.2, 1.5, 0.0]
 
         # Obstacles: [x, y, width, height]
         # Keep them slightly slimmer than the visible Gazebo walls
         # so the planner is not more conservative than the simulator.
-        self.obs = [
-            # Outer walls
-            #[0.0, 0.0, 5.0, 0.05],   # bottom
-            #[0.0, 1.95, 5.0, 0.05],  # top
-            #[0.0, 0.0, 0.05, 2.0],   # left
-            #[4.95, 0.0, 0.05, 2.0],  # right
-
-            # Internal obstacles
-            #[1.20, 0.00, 0.10, 1.10],   # vertical block from bottom
-            #[2.20, 0.90, 0.10, 1.10],   # vertical block from top region
-            #[3.20, 0.00, 0.10, 1.10],   # vertical block from bottom
-
-            # Small box obstacle
-            #[3.90, 1.35, 0.35, 0.20],
-        ]
+        self.obs = con.obs

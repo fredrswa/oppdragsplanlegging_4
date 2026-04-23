@@ -38,16 +38,8 @@ import src.config as con
 import src.STP as STP
 import src.turtleBot3_actions as actions
 
+import pathfinding_modules.HybridAStar as hastar
 
-waypoint_table = {
-        "waypoint0": [0.30, 0.30, 0.00],
-        "waypoint1": [1.70, 0.70, pi/2],
-        "waypoint2": [1.80, 0.90, pi*3/2],
-        "waypoint3": [1.90, 2.75, pi/2],
-        "waypoint4": [5.21, 0.20, pi],
-        "waypoint5": [0.90, 0.20, pi],
-        "waypoint6": [1.40, 1.00, pi/2],
-        }
 
 
 def main():
@@ -57,6 +49,7 @@ def main():
     #plan = []
     # Start simulations with battery = 100%
     battery = 100
+    test_hastar(plan)
 
     task_id = 0
     tasks   = len(plan)
@@ -71,12 +64,11 @@ def main():
 
         if plan[task_id]["action"]=="move_robot":
             print("move_robot_waypoints")
-            print(plan[task_id]["wp1"])
-            print(plan[task_id]["wp2"])
+            print("Going from ", plan[task_id]["wp1"], " to ", plan[task_id]["wp2"])
             wp1 = plan[task_id]["wp1"]
             wp2 = plan[task_id]["wp2"]
-            wp1 = waypoint_table[wp1]
-            wp2 = waypoint_table[wp2]
+            wp1 = con.waypoint_table[wp1]
+            wp2 = con.waypoint_table[wp2]
             actions.move_robot_waypoint0_waypoint1(wp1, wp2)
             time.sleep(1)
 
@@ -100,6 +92,19 @@ def test_robot():
    #actions.move_robot_waypoint0_waypoint1()
    #actions.move_robot_waypoint0_waypoint1(2, 3)
    #actions.move_robot_waypoint0_waypoint1(3, 4)
+
+def test_hastar(plan):
+    paths = {}
+    for task in plan:
+        print(task)
+        if task["action"] == "move_robot":
+            wp1 = task["wp1"]
+            wp2 = task["wp2"]
+            print(f"Creating a path between {wp1} and {wp2}")
+            paths[wp1+wp2] = hastar.main_hybrid_a(1,con.waypoint_table[wp1],con.waypoint_table[wp2],True,True,True)
+
+
+
 
 if __name__ == '__main__':
     try:
