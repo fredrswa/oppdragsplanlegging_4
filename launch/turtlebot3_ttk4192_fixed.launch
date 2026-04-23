@@ -11,7 +11,7 @@
   <arg name="yaw"   default="0.0"/>
 
   <arg name="tb3_model" default="waffle_pi"/>
-  <arg name="world_name" default="$(find assigment4_ttk4192)/worlds/turtlebot3_ttk4192.world"/>
+  <arg name="world_name" default="$(find assigment4_ttk4192)/scripts/worlds/turtlebot3_ttk4192.world"/>
 
   <env name="TURTLEBOT3_MODEL" value="$(arg tb3_model)"/>
 
