@@ -1,0 +1,39 @@
+<launch>
+  <arg name="paused" default="false"/>
+  <arg name="use_sim_time" default="true"/>
+  <arg name="gui" default="true"/>
+  <arg name="headless" default="false"/>
+  <arg name="debug" default="false"/>
+
+  <arg name="x_pos" default="0.20"/>
+  <arg name="y_pos" default="0.20"/>
+  <arg name="z_pos" default="0.01"/>
+  <arg name="yaw"   default="0.0"/>
+
+  <arg name="tb3_model" default="waffle_pi"/>
+  <arg name="world_name" default="$(find assigment4_ttk4192)/worlds/turtlebot3_ttk4192.world"/>
+
+  <env name="TURTLEBOT3_MODEL" value="$(arg tb3_model)"/>
+
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(arg world_name)"/>
+    <arg name="paused" value="$(arg paused)"/>
+    <arg name="use_sim_time" value="$(arg use_sim_time)"/>
+    <arg name="gui" value="$(arg gui)"/>
+    <arg name="headless" value="$(arg headless)"/>
+    <arg name="debug" value="$(arg debug)"/>
+  </include>
+
+  <!-- Use a local wrapper xacro instead of the missing turtlebot3_manipulation.urdf.xacro -->
+  <param name="robot_description"
+         command="$(find xacro)/xacro '$(find assigment4_ttk4192)/urdf/turtlebot3_manipulation_robot.urdf.xacro'"/>
+
+  <node pkg="robot_state_publisher" type="robot_state_publisher" name="robot_state_publisher" output="screen">
+    <param name="publish_frequency" type="double" value="50.0"/>
+  </node>
+
+  <node pkg="joint_state_publisher" type="joint_state_publisher" name="joint_state_publisher" output="screen"/>
+
+  <node pkg="gazebo_ros" type="spawn_model" name="spawn_turtlebot3_manipulation" output="screen"
+        args="-urdf -param robot_description -model turtlebot3_manipulation -x $(arg x_pos) -y $(arg y_pos) -z $(arg z_pos) -Y $(arg yaw)"/>
+</launch>
