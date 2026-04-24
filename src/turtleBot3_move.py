@@ -1,5 +1,5 @@
 import rospy
-#import os
+import os
 import tf
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
@@ -66,7 +66,58 @@ class turtlebot_move():
         np.savetxt('trajectory.csv', data, fmt='%f', delimiter=',')
         plt.plot(data[:,0],data[:,1])
         plt.show()
+    def wrap_to_pi(self, angle):
+        return (angle + pi) % (2 * pi) - pi
+    def angle_at_wp(self, wp_table: dict, x, y):
+        relative_angle = None
 
+        for wp in wp_table.values():
+            if wp[0] == x and wp[1] == y:
+                relative_angle = wp[2]
+                break
+
+        if relative_angle is None:
+            rospy.logwarn("Could not find waypoint angle")
+            return
+    
+        current_angle = self.theta
+        vel_msg = self.vel
+
+        #We wont use linear components
+        vel_msg.linear.x=0
+        vel_msg.linear.y=0
+        vel_msg.linear.z=0
+        vel_msg.angular.x = 0
+        vel_msg.angular.y = 0
+
+        speed = 12
+        angular_speed = speed*2*pi/360
+
+        angle_error = self.wrap_to_pi(relative_angle - current_angle)
+        clockwise = angle_error < 0
+
+        # Checking if our movement is CW or CCW
+        if clockwise:
+            vel_msg.angular.z = -abs(angular_speed)
+        else:
+            vel_msg.angular.z = abs(angular_speed)
+
+        rate = rospy.Rate(20)
+
+        while not rospy.is_shutdown():
+            current_angle = self.theta
+            angle_error = self.wrap_to_pi(relative_angle - current_angle)
+
+            # tolerance in rad
+            if abs(angle_error) < 0.05:
+                break
+
+            self.vel_pub.publish(vel_msg)
+            rate.sleep()
+
+        #Forcing our robot to stop
+        vel_msg.angular.z = 0
+        self.vel_pub
 
     def move_to_point(self, x, y):
         # Here must be improved the path-following ---
@@ -90,7 +141,7 @@ class turtlebot_move():
             angular = self.pid_theta.update(self.theta)
             if abs(angular) > 0.2:
                 angular = angular/abs(angular)*0.2
-            if abs(angular) < 0.01:
+            if abs(angular) < 0.05:
                 break
             self.vel.linear.x = 0
             self.vel.angular.z = angular
@@ -116,6 +167,8 @@ class turtlebot_move():
                 angular = angular/abs(angular)*0.2
 
             if abs(linear) < 0.01 and abs(angular) < 0.01:
+
+                self.angle_at_wp(con.waypoint_table, x, y)
                 break
             self.vel.linear.x = 1.5*linear   # Here can adjust speed
             self.vel.angular.z = angular
@@ -143,5 +196,6 @@ class turtlebot_move():
             self.counter = 0
             self.trajectory.append([self.x,self.y])
             #rospy.loginfo("odom: x=" + str(self.x) + ";  y=" + str(self.y) + ";  theta=" + str(self.theta))
+
 
 

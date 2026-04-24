@@ -30,7 +30,6 @@ import copy
 # Import here the packages used in your codes
 
 from utils.grid import Grid
-from utils.car import SimpleCar
 from utils.environment import Environment
 from utils.dubins_path import DubinsPath
 
@@ -45,15 +44,15 @@ import matplotlib.animation as animation
 from utils.environment import Environment
 from utils.dubins_path import DubinsPath
 from utils.grid import Grid
-from utils.car import SimpleCar
+from utils.car_patched import SimpleCar
 
 import src.config as con
 
 class HybridAstar:
     """ Hybrid A* search procedure. """
-    def __init__(self, car, grid, reverse, unit_theta=pi/120, dt=1e-2, check_dubins=1):
+    def __init__(self, car, grid, reverse, unit_theta=pi/12, dt=1e-2, check_dubins=1):
         self.car = car
-        self.grid = grid
+        self.grid = False
         self.reverse = reverse
         self.unit_theta = unit_theta
         self.dt = dt
@@ -62,7 +61,7 @@ class HybridAstar:
         self.start = self.car.start_pos
         self.goal = self.car.end_pos
 
-        self.r = self.car.l / tan(self.car.max_phi)
+        self.r = 0#0.001 / tan(self.car.max_phi)
         self.drive_steps = int(sqrt(2)*self.grid.cell_size/self.dt) + 1
         self.arc = self.drive_steps * self.dt
         self.phil = [-self.car.max_phi, 0, self.car.max_phi]
@@ -119,10 +118,13 @@ class HybridAstar:
         for m, phi in self.comb:
 
             # don't go back
-            if node.m and node.phi == phi and node.m*m == -1:
-                continue
+            #if node.m and node.phi == phi and node.m*m == -1:
+            #    continue
 
-            if node.m and node.m == 1 and m == -1:
+            #if node.m and node.m == 1 and m == -1:
+            #    continue
+            # prevent immediate oscillation only
+            if node.m is not None and node.phi == phi and node.m * m == -1:
                 continue
 
             pos = node.pos
@@ -233,6 +235,17 @@ class HybridAstar:
             open_.remove(best)
             closed_.append(best)
 
+            pos_err = np.hypot(best.pos[0] - self.goal[0],
+                       best.pos[1] - self.goal[1])
+
+            theta_err = abs((best.pos[2] - self.goal[2] + pi) % (2*pi) - pi)
+
+            if pos_err < 0.08 and theta_err < np.deg2rad(10):
+                route = self.backtracking(best)
+                path = self.car.get_path(self.start, route)
+                return path, closed_
+
+
             # check dubins path
             if count % self.check_dubins == 0:
                 solutions = self.dubins.find_tangents(best.pos, self.goal)
@@ -278,7 +291,7 @@ class HybridAstar:
 def main_hybrid_a(heu,start_pos, end_pos,reverse, extra, grid_on):
 
     tc = map_grid()
-    env = Environment(tc.obs, lx = 5.21, ly = 2.55)
+    env = Environment(tc.obs, lx = 5.17, ly = 2.84)
     car = SimpleCar(env, start_pos, end_pos, l = con.car_l)
     grid = Grid(env)
 
@@ -439,11 +452,7 @@ class Node:
 # Create a map grid here for Hybrid A* 
 class map_grid:
     def __init__(self):
-        self.lx = 5.0
-        self.ly = 2.0
 
-        self.start_pos2 = [0.2, 0.2, 0.0]
-        self.end_pos2   = [4.2, 1.5, 0.0]
 
         # Obstacles: [x, y, width, height]
         # Keep them slightly slimmer than the visible Gazebo walls

@@ -236,10 +236,15 @@ class DubinsPath:
 
         p_inner = start_pos[:2]
         id = 1 if d == -1 else 2
-        p_outer = transform(x, y, 1.3*self.car.l, 0.4*self.car.l, theta, id)
+        p_outer = transform(x, y, 0.1*self.car.l, 0.1*self.car.l, theta, id)
 
-        r_inner = r - self.car.carw / 2
-        r_outer = distance(p_outer, c)
+        #r_inner = r - self.car.carw / 2
+        #r_outer = distance(p_outer, c)
+
+        half_diag = 0.5 * ((self.car.carl ** 2 + self.car.carw ** 2) ** 0.5)
+
+        r_inner = max(0.0, r - half_diag)
+        r_outer = r + half_diag
 
         v_inner = [p_inner[0]-c[0], p_inner[1]-c[1]]
         v_outer = [p_outer[0]-c[0], p_outer[1]-c[1]]

@@ -27,23 +27,23 @@ class SimpleCar:
 
         self.env = env
         self.l = float(l)
-        self.max_phi = max_phi
+        self.max_phi = 2*pi
 
         self.carl = 0.281 * self.l
         self.carw = 0.306 * self.l
 
-        self.whll = 0.14 * self.l
-        self.whlw = 0.14 * self.l
+        self.whll = 0
+        self.whlw = 0
 
         if start_pos:
             self.start_pos = start_pos
         else:
-            self.start_pos = self.random_pos()
+            self.start_pos = [0.3, 0.3, 0.0] 
         
         if end_pos:
             self.end_pos = end_pos
         else:
-            self.end_pos = self.random_pos()
+            self.end_pos =  [0.3, 0.3, 0.0]
     
     def random_pos(self):
         """ Generate a random pos. """
@@ -79,10 +79,10 @@ class SimpleCar:
 
         x, y, theta = pos
 
-        self.c1 = transform(x, y, 1.3*self.l, 0.4*self.l, theta, 1)
-        self.c2 = transform(x, y, 1.3*self.l, 0.4*self.l, theta, 2)
-        self.c3 = transform(x, y, 0.3*self.l, 0.4*self.l, theta, 3)
-        self.c4 = transform(x, y, 0.3*self.l, 0.4*self.l, theta, 4)
+        self.c1 = transform(x, y, 0.5*self.carl, 0.5*self.carw, theta, 1)
+        self.c2 = transform(x, y, 0.5*self.carl, 0.5*self.carw, theta, 2)
+        self.c3 = transform(x, y, 0.5*self.carl, 0.5*self.carw, theta, 3)
+        self.c4 = transform(x, y, 0.5*self.carl, 0.5*self.carw, theta, 4)
 
         vertex = [self.c1.tolist(), self.c2.tolist(), self.c4.tolist(), self.c3.tolist()]
 
@@ -107,10 +107,10 @@ class SimpleCar:
         
         model = [
             Rectangle(self.c4, self.carl, self.carw, degrees(theta), fc='y', ec='k'),
-            Rectangle(self.w1, self.whll, self.whlw, degrees(theta+phi), fc='k', ec='k'),
-            Rectangle(self.w2, self.whll, self.whlw, degrees(theta+phi), fc='k', ec='k'),
-            Rectangle(self.w3, self.whll, self.whlw, degrees(theta), fc='k', ec='k'),
-            Rectangle(self.w4, self.whll, self.whlw, degrees(theta), fc='k', ec='k'),
+            #Rectangle(self.w1, self.whll, self.whlw, degrees(theta+phi), fc='k', ec='k'),
+            #Rectangle(self.w2, self.whll, self.whlw, degrees(theta+phi), fc='k', ec='k'),
+            #Rectangle(self.w3, self.whll, self.whlw, degrees(theta), fc='k', ec='k'),
+            #Rectangle(self.w4, self.whll, self.whlw, degrees(theta), fc='k', ec='k'),
             Arrow(x, y, 1.1*self.carl*cos(theta), 1.1*self.carl*sin(theta), width=0.1, color='r')
         ]
 
@@ -269,5 +269,3 @@ def main():
     plt.show()
 
 
-if __name__ == '__main__':
-    main()

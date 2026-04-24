@@ -1,34 +1,43 @@
+#!/usr/bin/env python3
 import rospy
-#import os
-#import tf
+import os
+import tf
+import numpy as np
+import matplotlib.pyplot as plt
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from math import pi, sqrt, atan2, tan
-#from os import system, name
+from os import system, name
 import time
-#import re
-#import fileinput
-#import sys
+import re
+import fileinput
+import sys
 import argparse
-#import random
+import random
+import matplotlib.animation as animation
 from datetime import datetime
-#from itertools import product
-#from utils.astar import Astar
-#from utils.utils import plot_a_car, get_discretized_thetas, round_theta, same_point
+from matplotlib.collections import PatchCollection, LineCollection
+from matplotlib.patches import Rectangle
+from itertools import product
+from utils.astar import Astar
+from utils.utils import plot_a_car, get_discretized_thetas, round_theta, same_point
 import cv2
-#from std_msgs.msg import String
-#from sensor_msgs.msg import Image
+from std_msgs.msg import String
+from sensor_msgs.msg import Image
 from cv_bridge import CvBridge, CvBridgeError
 import shutil
 import copy
 
 from utils.grid import Grid
-from utils.car import SimpleCar
 from utils.environment import Environment
 from utils.dubins_path import DubinsPath
 
-import pathfinding_modules.HybridAStar as hastar
+#import pathfinding_modules.HybridAStar as hastar
+import pathfinding_modules.HybridAStar_patched2 as hastar
 from src.turtleBot3_move import turtlebot_move
+
+import src.config as con
+
 class TakePhoto:
     def __init__(self):
 
@@ -90,7 +99,7 @@ def move_robot_waypoint0_waypoint1(wp1, wp2):
 	
     start_pos   = wp1
     end_pos     = wp2
-    WAYPOINTS = hastar.main_hybrid_a(1,start_pos,end_pos,True,True,True)
+    WAYPOINTS = hastar.main_hybrid_a(1,start_pos,end_pos,True,True,False)
     print("Executing path following")
     turtlebot_move(WAYPOINTS)
 

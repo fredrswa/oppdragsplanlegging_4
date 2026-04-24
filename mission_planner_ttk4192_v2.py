@@ -38,8 +38,8 @@ import src.config as con
 import src.STP as STP
 import src.turtleBot3_actions as actions
 
-import pathfinding_modules.HybridAStar as hastar
-
+#import pathfinding_modules.HybridAStar as hastar
+import pathfinding_modules.HybridAStar_patched2 as hastar
 
 
 def main():
@@ -50,16 +50,24 @@ def main():
     # Start simulations with battery = 100%
     battery = 100
     test_hastar(plan)
+    actions.taking_photo_exe()
+    time.sleep(1)
 
     task_id = 0
     tasks   = len(plan)
     while task_id < tasks:
         if plan[task_id]["action"] == "check_pump_picture_ir":
             print("Inspect -pump")
+            actions.taking_photo_exe()
+            time.sleep(1)
+        if plan[task_id]["action"] == "take_picture_pump":
+            print("Picture -pump")
+            actions.taking_photo_exe()
             time.sleep(1)
 
         if plan[task_id]["action"]=="check_seals_valve_picture_eo":
             print("check-valve-EO")
+            actions.taking_photo_exe()
             time.sleep(1)
 
         if plan[task_id]["action"]=="move_robot":
@@ -101,7 +109,7 @@ def test_hastar(plan):
             wp1 = task["wp1"]
             wp2 = task["wp2"]
             print(f"Creating a path between {wp1} and {wp2}")
-            paths[wp1+wp2] = hastar.main_hybrid_a(1,con.waypoint_table[wp1],con.waypoint_table[wp2],True,True,True)
+            paths[wp1+wp2] = hastar.main_hybrid_a(1,con.waypoint_table[wp1],con.waypoint_table[wp2],True,False,False)
 
 
 

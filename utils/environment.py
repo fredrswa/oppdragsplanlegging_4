@@ -94,7 +94,7 @@ class Environment_robplan:
     
     def rectangle_inbounds(self, rect, safe_dis=0.05):
         """ Check rectangle target within the map bounds. """
-
+        safe_dis=0.01
         for v in rect:
             if v[0] < safe_dis:
                 return False
@@ -109,7 +109,7 @@ class Environment_robplan:
     
     def ringsector_inbounds(self, rs, safe_dis=0.05):
         """ Check ringsector target within the map bounds. """
-
+        safe_dis = 0.01
         rect = [[0+safe_dis,        0+safe_dis],
                 [self.lx-safe_dis,  0+safe_dis],
                 [self.lx-safe_dis,  self.ly-safe_dis],
