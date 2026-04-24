@@ -1,4 +1,5 @@
-username = "nua"
+#username = "nua"
+username = "ttk4192"
 
 
 PDDL_cwd            = f"/home/{username}/catkin_ws/src/temporal-planning-main/temporal-planning/"
